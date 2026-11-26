@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "world": "The man page",
+  "seed": "5968abbe",
+  "mode": "persuade",
+  "approvedComp": ".impeccable/mocks/decision/r1-model-pick.webp",
+  "tokens": {
+    "color": {
+      "bg": "#1a1b26",
+      "ink": "#c0caf5",
+      "inkStrong": "#eef0f3",
+      "inkMuted": "#7f86a8",
+      "accent": "#9ece6a"
+    },
+    "font": {
+      "mono": "'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace",
+      "selfHosted": ["./fonts/fira-code-400.woff2"]
+    },
+    "spacing": {
+      "gutterX": "clamp(1.125rem, 1.4vw, 1.5rem)",
+      "gutterY": "clamp(1rem, 2.1vh, 1.5rem)",
+      "indent": "clamp(1.25rem, 9.3vw, 8.2rem)"
+    }
+  }
+}
