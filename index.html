@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>parpi(1) — whoami</title>
-  <meta name="description" content="parpi — backend software developer. Contact: me@parpi.dev">
+  <title>parpi(1) — Guilherme P. Bordoni</title>
+  <meta name="description" content="Guilherme P. Bordoni (parpi) — backend software developer based in Europe. Remote and freelance. Contact: me@parpi.dev">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231a1b26'/%3E%3Ctext x='6' y='23' font-family='monospace' font-size='20' font-weight='700' fill='%239ece6a'%3E%3E_%3C/text%3E%3C/svg%3E">
   <style>
     @font-face {
       font-family: 'Fira Code';
@@ -21,12 +22,49 @@
       --ink-strong: #eef0f3;
       --ink-muted: #7f86a8;
       --accent: #9ece6a;
+      --error: #f7768e;
       --font-mono: 'Fira Code', ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-      --gutter-x: clamp(1.125rem, 1.4vw, 1.5rem);
-      --gutter-y: clamp(1rem, 2.1vh, 1.5rem);
-      --indent: clamp(1.25rem, 9.3vw, 8.2rem);
-      --type-size: clamp(1rem, 2.8vw, 2.5rem);
-      --head-size: clamp(1.25rem, 2.9vw, 2.6rem);
+      --gutter-x: clamp(1.125rem, 1.6vw, 1.75rem);
+      --gutter-y: clamp(1rem, 2vh, 1.5rem);
+      --indent: clamp(1.25rem, 6.5vw, 5.5rem);
+      --type-size: clamp(1rem, 1.85vw, 1.7rem);
+      --head-size: clamp(1.25rem, 2vw, 1.85rem);
+    }
+
+    :root[data-theme="gruvbox"] {
+      --bg: #1d2021;
+      --ink: #ebdbb2;
+      --ink-strong: #fbf1c7;
+      --ink-muted: #a89984;
+      --accent: #b8bb26;
+      --error: #fb4934;
+    }
+
+    :root[data-theme="catppuccin"] {
+      --bg: #1e1e2e;
+      --ink: #cdd6f4;
+      --ink-strong: #f5f7ff;
+      --ink-muted: #9399b2;
+      --accent: #a6e3a1;
+      --error: #f38ba8;
+    }
+
+    :root[data-theme="nord"] {
+      --bg: #2e3440;
+      --ink: #d8dee9;
+      --ink-strong: #eceff4;
+      --ink-muted: #9aa5b8;
+      --accent: #a3be8c;
+      --error: #bf616a;
+    }
+
+    :root[data-theme="rose-pine"] {
+      --bg: #191724;
+      --ink: #e0def4;
+      --ink-strong: #f6f4ff;
+      --ink-muted: #908caa;
+      --accent: #ebbcba;
+      --error: #eb6f92;
     }
 
     *,
@@ -139,6 +177,39 @@
       padding-bottom: 0.06em;
     }
 
+    .prompt-hint-touch {
+      display: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      .prompt-hint-desktop {
+        display: none;
+      }
+
+      .prompt-hint-touch {
+        display: inline;
+      }
+    }
+
+    .see-also-link {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--ink-muted);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+      transition: color 140ms ease-out, text-decoration-color 140ms ease-out;
+    }
+
+    .see-also-link:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .see-also-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
     .prompt-screen:hover .prompt-hint {
       color: var(--ink);
     }
@@ -153,7 +224,7 @@
       min-height: 100svh;
       display: flex;
       flex-direction: column;
-      padding: var(--gutter-y) var(--gutter-x);
+      padding: var(--gutter-y) var(--gutter-x) 0;
     }
 
     .man-header {
@@ -195,6 +266,12 @@
       letter-spacing: 0.02em;
       text-transform: uppercase;
       line-height: 1.2;
+      transition: color 140ms ease-out;
+    }
+
+    .man-section[data-active="true"] h1,
+    .man-section[data-active="true"] h2 {
+      color: var(--accent);
     }
 
     .man-section p {
@@ -203,6 +280,10 @@
       max-width: 72ch;
       color: var(--ink);
       font-weight: 400;
+    }
+
+    .man-section p + p {
+      margin-top: 0.75em;
     }
 
     .contact-link {
@@ -227,18 +308,234 @@
       text-decoration: none;
     }
 
+    .author-line {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.45em 0.7em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35em;
+      padding: 0.16em 0.5em;
+      border: 1px solid var(--ink-muted);
+      border-radius: 2px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: max(0.8125rem, 0.56em);
+      line-height: 1.2;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      vertical-align: middle;
+      transform: translateY(-0.08em);
+      transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
+    }
+
+    .copy-btn svg {
+      width: 1em;
+      height: 1em;
+      flex: none;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--ink-strong);
+      color: var(--ink-strong);
+    }
+
+    .copy-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-color: var(--accent);
+      color: var(--ink-strong);
+    }
+
+    .copy-btn[data-copied="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Alternate buffer: HELP(1) */
+    .help-buffer {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-block: clamp(1.5rem, 6.2vh, 3.2rem) clamp(1rem, 2.5vh, 2rem);
+      font-size: max(0.9375rem, 0.56em);
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .help-buffer:focus {
+      outline: none;
+    }
+
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+      gap: 1.75rem 3rem;
+      max-width: 78ch;
+      padding-left: var(--indent);
+    }
+
+    .help-title {
+      margin: 0 0 0.6rem;
+      color: var(--ink-strong);
+      font-size: 1.05em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .help-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .help-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 1ch;
+    }
+
+    .help-key {
+      color: var(--accent);
+      min-width: 15ch;
+      flex: none;
+    }
+
+    .help-cmd-btn {
+      appearance: none;
+      border: 0;
+      padding: 0.15em 0;
+      margin: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      text-align: left;
+      min-width: 15ch;
+      flex: none;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+      transition: background-color 140ms ease-out, color 140ms ease-out;
+    }
+
+    .help-cmd-btn:hover {
+      background: var(--accent);
+      color: var(--bg);
+      text-decoration: none;
+    }
+
+    .help-cmd-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Footer & Vim command line */
     .man-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding-block: 0.65rem max(var(--gutter-y), env(safe-area-inset-bottom));
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.5rem 1.5rem;
       color: var(--ink-muted);
+      font-size: clamp(0.875rem, 1.55vw, 1.45rem);
       font-weight: 400;
       letter-spacing: 0.01em;
+      min-height: 1.4em;
     }
 
-    .pager-quit {
+    .cmd-suggest {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      background: var(--bg);
+      border-top: 1px solid var(--ink-muted);
+      padding-block: 0.4rem;
+      margin: 0;
+      list-style: none;
+      max-height: min(42vh, 18rem);
+      overflow-y: auto;
+      font-size: max(0.875rem, 0.85em);
+    }
+
+    .cmd-suggest-btn {
+      appearance: none;
+      width: 100%;
+      border: 0;
+      padding: 0.35rem 0.5rem;
+      margin: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .cmd-suggest-btn .cmd-name {
+      color: var(--accent);
+    }
+
+    .cmd-suggest-btn .cmd-desc {
+      color: var(--ink-muted);
+    }
+
+    .cmd-suggest-btn:hover,
+    .cmd-suggest-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: var(--bg);
+    }
+
+    .cmd-suggest-btn:hover .cmd-name,
+    .cmd-suggest-btn:hover .cmd-desc,
+    .cmd-suggest-btn[aria-selected="true"] .cmd-name,
+    .cmd-suggest-btn[aria-selected="true"] .cmd-desc {
+      color: var(--bg);
+    }
+
+    .cmdline-cancel {
+      appearance: none;
+      border: 0;
+      padding: 0.15em 0.35em;
+      margin: 0;
+      background: none;
+      color: var(--ink-muted);
+      font: inherit;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .cmdline-cancel:hover {
+      color: var(--ink-strong);
+    }
+
+    .footer-actions {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1.2ch;
+    }
+
+    .pager-btn {
       appearance: none;
       border: 0;
       padding: 0;
@@ -253,13 +550,52 @@
       transition: color 140ms ease-out;
     }
 
-    .pager-quit:hover {
+    .pager-btn:hover {
       color: var(--ink-strong);
     }
 
-    .pager-quit:focus-visible {
+    .pager-btn:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 4px;
+    }
+
+    .status-msg[data-kind="ok"] {
+      color: var(--accent);
+    }
+
+    .status-msg[data-kind="err"] {
+      color: var(--error);
+    }
+
+    .cmdline-form {
+      display: flex;
+      align-items: baseline;
+      gap: 0.2ch;
+      width: 100%;
+      color: var(--ink-strong);
+    }
+
+    .cmdline-prefix {
+      color: var(--accent);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .cmdline-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font: inherit;
+      caret-color: var(--accent);
+      outline: none;
+    }
+
+    .cmdline-input::placeholder {
+      color: var(--ink-muted);
     }
 
     @media (max-width: 640px) {
@@ -284,6 +620,36 @@
       .man-footer {
         font-size: 0.875rem;
       }
+
+      .pager-btn {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        padding-inline: 0.35rem;
+      }
+
+      .copy-btn {
+        min-height: 44px;
+        padding: 0.4rem 0.75rem;
+      }
+
+      .cmdline-input {
+        font-size: 1rem;
+      }
+
+      .cmdline-cancel {
+        min-height: 44px;
+        min-width: 44px;
+      }
+
+      .cmd-suggest-btn {
+        min-height: 44px;
+        align-items: center;
+      }
+
+      .help-grid {
+        padding-left: 0;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -292,8 +658,11 @@
       }
 
       .contact-link,
+      .copy-btn,
       .prompt-hint,
-      .pager-quit {
+      .pager-btn,
+      .man-section h1,
+      .man-section h2 {
         transition: none;
       }
     }
@@ -306,37 +675,95 @@
         <span class="prompt-sigil" aria-hidden="true">~$</span>
         <span id="typed-cmd" class="prompt-cmd">whoami</span><span class="prompt-cursor" aria-hidden="true"></span>
       </span>
-      <span class="prompt-hint">press <kbd>Enter</kbd> or click to run</span>
+      <span class="prompt-hint">
+        <span class="prompt-hint-desktop">press <kbd>Enter</kbd> or click to run</span>
+        <span class="prompt-hint-touch"><kbd>tap</kbd> to run</span>
+      </span>
     </button>
   </section>
 
   <div id="man-view" class="man-screen" hidden>
     <header class="man-header" aria-label="Manual header">
-      <span>WHOAMI(1)</span>
-      <span>User Commands</span>
-      <span aria-hidden="true">PARPI(1)</span>
+      <span id="hdr-left">PARPI(1)</span>
+      <span id="hdr-center">User Commands</span>
+      <span id="hdr-right" aria-hidden="true">PARPI(1)</span>
     </header>
 
     <main id="man-main" class="man-body" tabindex="-1">
       <section class="man-section" aria-labelledby="sec-name">
         <h1 id="sec-name">NAME</h1>
-        <p>parpi -- software developer (backend), lorem ipsum dolor sit amet</p>
+        <p>parpi (Guilherme P. Bordoni) -- backend software developer</p>
       </section>
 
       <section class="man-section" aria-labelledby="sec-description">
         <h2 id="sec-description">DESCRIPTION</h2>
-        <p>Software developer (backend). Lorem ipsum dolor sit amet.</p>
+        <p>Builds backend services across the board, with light DevOps along the way. Based in Europe, working remotely.</p>
       </section>
 
       <section class="man-section" aria-labelledby="sec-author">
         <h2 id="sec-author">AUTHOR</h2>
-        <p>Contact me at: &lt;<a class="contact-link" href="mailto:me@parpi.dev">me@parpi.dev</a>&gt;</p>
+        <p class="author-line">
+          <span>Open to conversations and freelance work: &lt;<a class="contact-link" href="mailto:me@parpi.dev">me@parpi.dev</a>&gt;</span>
+          <button id="copy-email" class="copy-btn" type="button" aria-label="Copy email address me@parpi.dev">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="8" height="8" />
+              <path d="M10.5 5.5V2.5H2.5V10.5H5.5" />
+            </svg>
+            <span id="copy-label">copy</span>
+          </button>
+        </p>
+      </section>
+
+      <section class="man-section" aria-labelledby="sec-see-also">
+        <h2 id="sec-see-also">SEE ALSO</h2>
+        <p><a class="see-also-link" href="https://github.com/guiparpinelli" target="_blank" rel="noopener noreferrer">github(1)</a>, <a class="see-also-link" href="https://www.linkedin.com/in/guiparpinelli/" target="_blank" rel="noopener noreferrer">linkedin(1)</a></p>
       </section>
     </main>
 
+    <section id="help-view" class="help-buffer" aria-label="Keyboard shortcuts and commands" tabindex="-1" hidden>
+      <div class="help-grid">
+        <div>
+          <h2 class="help-title">Keys</h2>
+          <ul class="help-list">
+            <li><span class="help-key">j / k</span><span>scroll or step sections</span></li>
+            <li><span class="help-key">gg / G</span><span>top / bottom</span></li>
+            <li><span class="help-key">y</span><span>copy me@parpi.dev</span></li>
+            <li><span class="help-key">:</span><span>open command line</span></li>
+            <li><span class="help-key">? / h</span><span>toggle this help</span></li>
+            <li><span class="help-key">q / Esc</span><span>return to parpi(1)</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="help-title">Commands (click to run)</h2>
+          <ul class="help-list">
+            <li><button class="help-cmd-btn" type="button" data-run="mail">:mail</button><span>email me@parpi.dev</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="copy">:copy</button><span>copy me@parpi.dev</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="open github">:open github</button><span>open GitHub profile</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="open linkedin">:open linkedin</button><span>open LinkedIn profile</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="colorscheme tokyonight">:colo tokyonight</button><span>default slate palette</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="colorscheme rose-pine">:colo rose-pine</button><span>Rosé Pine palette</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="colorscheme gruvbox">:colo gruvbox</button><span>Gruvbox palette</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="colorscheme catppuccin">:colo catppuccin</button><span>Catppuccin palette</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="colorscheme nord">:colo nord</button><span>Nord palette</span></li>
+            <li><button class="help-cmd-btn" type="button" data-run="q">:q</button><span>return to prompt</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <footer class="man-footer">
-      <span>Manual page parpi(1) — line 1 (END)</span>
-      <button id="quit-man" class="pager-quit" type="button">q to return</button>
+      <ul id="cmd-suggest" class="cmd-suggest" role="listbox" aria-label="Command suggestions" hidden></ul>
+      <div id="status-bar" class="status-msg" role="status" aria-live="polite">Manual page parpi(1) — line 1 (END)</div>
+      <div id="footer-actions" class="footer-actions">
+        <button id="open-cmd" class="pager-btn" type="button">:cmd</button>
+        <button id="toggle-help" class="pager-btn" type="button" aria-expanded="false" aria-controls="help-view">? help</button>
+        <button id="quit-man" class="pager-btn" type="button">q to return</button>
+      </div>
+      <form id="cmdline-form" class="cmdline-form" hidden>
+        <span class="cmdline-prefix" aria-hidden="true">:</span>
+        <input id="cmdline-input" class="cmdline-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Vim command line" placeholder="help, copy, mail, colorscheme rose-pine, open github, q">
+        <button id="cmdline-cancel" class="cmdline-cancel" type="button" aria-label="Close command line">esc</button>
+      </form>
     </footer>
   </div>
 
@@ -344,7 +771,7 @@
     <style>
       #prompt-view { display: none !important; }
       #man-view { display: flex !important; }
-      #quit-man { display: none !important; }
+      #footer-actions, #copy-email { display: none !important; }
     </style>
   </noscript>
 
@@ -353,11 +780,298 @@
       var promptView = document.getElementById('prompt-view');
       var manView = document.getElementById('man-view');
       var manMain = document.getElementById('man-main');
-      var runBtn = document.getElementById('run-whoami');
+      var sections = Array.prototype.slice.call(manMain.querySelectorAll('.man-section'));
+      var helpView = document.getElementById('help-view');
+      var hdrLeft = document.getElementById('hdr-left');
+      var hdrCenter = document.getElementById('hdr-center');
+      var hdrRight = document.getElementById('hdr-right');
+      var statusBar = document.getElementById('status-bar');
+      var footerActions = document.getElementById('footer-actions');
+      var cmdForm = document.getElementById('cmdline-form');
+      var cmdInput = document.getElementById('cmdline-input');
+      var cmdCancelBtn = document.getElementById('cmdline-cancel');
+      var cmdSuggest = document.getElementById('cmd-suggest');
+      var openCmdBtn = document.getElementById('open-cmd');
+      var toggleHelpBtn = document.getElementById('toggle-help');
       var quitBtn = document.getElementById('quit-man');
+      var copyBtn = document.getElementById('copy-email');
+      var copyLabel = document.getElementById('copy-label');
       var typedEl = document.getElementById('typed-cmd');
+
       var command = 'whoami';
+      var email = 'me@parpi.dev';
+      var defaultStatus = 'Manual page parpi(1) — line 1 (END)';
+      var themes = ['tokyonight', 'gruvbox', 'catppuccin', 'nord', 'rose-pine'];
+      var links = {
+        github: 'https://github.com/guiparpinelli',
+        linkedin: 'https://www.linkedin.com/in/guiparpinelli/'
+      };
+
       var timer = null;
+      var copyTimer = null;
+      var statusTimer = null;
+      var gTimer = null;
+      var pendingG = false;
+      var activeSection = -1;
+      var cmdHistory = [];
+      var historyIdx = -1;
+
+      function applyTheme(name, persist) {
+        if (name === 'tokyonight') {
+          document.documentElement.removeAttribute('data-theme');
+        } else {
+          document.documentElement.setAttribute('data-theme', name);
+        }
+        if (persist) {
+          try { localStorage.setItem('parpi-theme', name); } catch (e) {}
+        }
+      }
+
+      try {
+        var savedTheme = localStorage.getItem('parpi-theme');
+        if (savedTheme && themes.indexOf(savedTheme) !== -1) {
+          applyTheme(savedTheme, false);
+        }
+      } catch (e) {}
+
+      function setStatus(text, kind, durationMs) {
+        clearTimeout(statusTimer);
+        statusBar.textContent = text;
+        if (kind) {
+          statusBar.setAttribute('data-kind', kind);
+        } else {
+          statusBar.removeAttribute('data-kind');
+        }
+        if (durationMs) {
+          statusTimer = setTimeout(function () {
+            statusBar.textContent = defaultStatus;
+            statusBar.removeAttribute('data-kind');
+          }, durationMs);
+        }
+      }
+
+      function clearActiveSection() {
+        activeSection = -1;
+        sections.forEach(function (s) { s.removeAttribute('data-active'); });
+      }
+
+      function stepSection(delta) {
+        var canScroll = document.documentElement.scrollHeight > window.innerHeight + 8;
+        if (canScroll) {
+          window.scrollBy({ top: delta * 120, behavior: 'smooth' });
+          return;
+        }
+        if (activeSection === -1) {
+          activeSection = delta > 0 ? 0 : sections.length - 1;
+        } else {
+          activeSection = Math.max(0, Math.min(sections.length - 1, activeSection + delta));
+        }
+        sections.forEach(function (s, idx) {
+          if (idx === activeSection) s.setAttribute('data-active', 'true');
+          else s.removeAttribute('data-active');
+        });
+      }
+
+      var cmdCatalog = [
+        { cmd: 'mail', desc: 'email me@parpi.dev' },
+        { cmd: 'copy', desc: 'copy me@parpi.dev' },
+        { cmd: 'open github', desc: 'open GitHub profile' },
+        { cmd: 'open linkedin', desc: 'open LinkedIn profile' },
+        { cmd: 'colorscheme tokyonight', desc: 'default slate palette' },
+        { cmd: 'colorscheme rose-pine', desc: 'Rosé Pine palette' },
+        { cmd: 'colorscheme gruvbox', desc: 'Gruvbox palette' },
+        { cmd: 'colorscheme catppuccin', desc: 'Catppuccin palette' },
+        { cmd: 'colorscheme nord', desc: 'Nord palette' },
+        { cmd: 'help', desc: 'open HELP(1)' },
+        { cmd: 'top', desc: 'scroll to top' },
+        { cmd: 'q', desc: 'return to prompt' }
+      ];
+      var filteredSuggest = [];
+      var suggestIdx = -1;
+
+      function renderSuggestions(query) {
+        var q = query.trim().toLowerCase();
+        filteredSuggest = cmdCatalog.filter(function (item) {
+          return !q || item.cmd.indexOf(q) !== -1 || item.desc.toLowerCase().indexOf(q) !== -1;
+        });
+        suggestIdx = -1;
+        if (!filteredSuggest.length) {
+          cmdSuggest.hidden = true;
+          cmdSuggest.innerHTML = '';
+          return;
+        }
+        cmdSuggest.innerHTML = '';
+        filteredSuggest.forEach(function (item, idx) {
+          var li = document.createElement('li');
+          li.setAttribute('role', 'option');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cmd-suggest-btn';
+          btn.setAttribute('data-idx', String(idx));
+          btn.setAttribute('aria-selected', 'false');
+          btn.innerHTML = '<span class="cmd-name">:' + item.cmd + '</span><span class="cmd-desc">' + item.desc + '</span>';
+          li.appendChild(btn);
+          cmdSuggest.appendChild(li);
+        });
+        cmdSuggest.hidden = false;
+      }
+
+      function highlightSuggestion(nextIdx) {
+        if (!filteredSuggest.length) return;
+        suggestIdx = nextIdx;
+        var btns = cmdSuggest.querySelectorAll('.cmd-suggest-btn');
+        btns.forEach(function (b, i) {
+          b.setAttribute('aria-selected', i === suggestIdx ? 'true' : 'false');
+          if (i === suggestIdx) b.scrollIntoView({ block: 'nearest' });
+        });
+      }
+
+      function openCmdLine() {
+        statusBar.hidden = true;
+        footerActions.hidden = true;
+        cmdForm.hidden = false;
+        cmdInput.value = '';
+        historyIdx = cmdHistory.length;
+        renderSuggestions('');
+        cmdInput.focus();
+      }
+
+      function closeCmdLine() {
+        cmdForm.hidden = true;
+        cmdSuggest.hidden = true;
+        statusBar.hidden = false;
+        footerActions.hidden = false;
+        (helpView.hidden ? manMain : helpView).focus({ preventScroll: true });
+      }
+
+      var savedScrollY = 0;
+
+      function toggleHelp(forceState) {
+        var openNext = typeof forceState === 'boolean' ? forceState : helpView.hidden;
+        if (openNext) {
+          savedScrollY = window.scrollY;
+          manMain.hidden = true;
+          helpView.hidden = false;
+          hdrLeft.textContent = 'HELP(1)';
+          hdrCenter.textContent = 'Pager Help';
+          hdrRight.textContent = 'HELP(1)';
+          toggleHelpBtn.setAttribute('aria-expanded', 'true');
+          setStatus('HELP — press q or Esc to return to parpi(1)', '', 0);
+          window.scrollTo(0, 0);
+          helpView.focus({ preventScroll: true });
+        } else {
+          if (helpView.hidden) return;
+          helpView.hidden = true;
+          manMain.hidden = false;
+          hdrLeft.textContent = 'PARPI(1)';
+          hdrCenter.textContent = 'User Commands';
+          hdrRight.textContent = 'PARPI(1)';
+          toggleHelpBtn.setAttribute('aria-expanded', 'false');
+          setStatus(defaultStatus, '', 0);
+          window.scrollTo(0, savedScrollY);
+          manMain.focus({ preventScroll: true });
+        }
+      }
+
+      function copyEmail() {
+        function markCopied() {
+          clearTimeout(copyTimer);
+          copyBtn.setAttribute('data-copied', 'true');
+          copyLabel.textContent = 'copied';
+          setStatus('yanked ' + email, 'ok', 2200);
+          copyTimer = setTimeout(function () {
+            copyBtn.removeAttribute('data-copied');
+            copyLabel.textContent = 'copy';
+          }, 1800);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+
+        function fallbackCopy() {
+          var ta = document.createElement('textarea');
+          ta.value = email;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          markCopied();
+        }
+      }
+
+      function runCommand(raw) {
+        var trimmed = raw.trim();
+        closeCmdLine();
+        if (!trimmed) return;
+        cmdHistory.push(trimmed);
+
+        var parts = trimmed.split(/\s+/);
+        var cmd = parts[0].toLowerCase();
+        var arg = parts.slice(1).join(' ').toLowerCase();
+
+        if (cmd === 'q' || cmd === 'quit' || cmd === 'q!') {
+          showPrompt(true);
+          return;
+        }
+        if (cmd === 'help' || cmd === 'h') {
+          toggleHelp(true);
+          setStatus('help opened (press q or Esc to close)', 'ok', 2500);
+          return;
+        }
+        if (cmd === 'copy' || cmd === 'yank' || cmd === 'y') {
+          copyEmail();
+          return;
+        }
+        if (cmd === 'mail' || cmd === 'contact') {
+          setStatus('opening mailto:' + email, 'ok', 2000);
+          window.location.href = 'mailto:' + email;
+          return;
+        }
+        if (cmd === 'top' || cmd === '0') {
+          clearActiveSection();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        if (cmd === 'colorscheme' || cmd === 'colo') {
+          if (!arg) {
+            var current = document.documentElement.getAttribute('data-theme') || 'tokyonight';
+            setStatus('colorscheme: ' + current + ' (' + themes.join(' | ') + ')', 'ok', 4500);
+            return;
+          }
+          if (themes.indexOf(arg) !== -1) {
+            applyTheme(arg, true);
+            setStatus('colorscheme set to ' + arg, 'ok', 2500);
+          } else {
+            setStatus('E185: Cannot find color scheme "' + arg + '" (' + themes.join(' | ') + ')', 'err', 4000);
+          }
+          return;
+        }
+        if (cmd === 'open') {
+          if (!arg) {
+            setStatus('usage: :open github | linkedin', 'err', 3500);
+            return;
+          }
+          if (Object.prototype.hasOwnProperty.call(links, arg)) {
+            if (links[arg]) {
+              window.open(links[arg], '_blank', 'noopener,noreferrer');
+              setStatus('opening ' + links[arg], 'ok', 2500);
+            } else {
+              setStatus('E486: ' + arg + ' URL not configured yet', 'err', 3500);
+            }
+          } else {
+            setStatus('E486: unknown target "' + arg + '" (try github | linkedin)', 'err', 3500);
+          }
+          return;
+        }
+
+        setStatus('E492: Not an editor command: ' + trimmed, 'err', 3500);
+      }
 
       function typeCommand() {
         clearTimeout(timer);
@@ -389,6 +1103,9 @@
       }
 
       function showPrompt(updateHash) {
+        closeCmdLine();
+        toggleHelp(false);
+        clearActiveSection();
         manView.hidden = true;
         promptView.hidden = false;
         if (updateHash && location.hash === '#whoami') {
@@ -413,16 +1130,153 @@
         showPrompt(true);
       });
 
+      openCmdBtn.addEventListener('click', function () {
+        openCmdLine();
+      });
+
+      toggleHelpBtn.addEventListener('click', function () {
+        toggleHelp();
+      });
+
+      copyBtn.addEventListener('click', function () {
+        copyEmail();
+      });
+
+      cmdCancelBtn.addEventListener('click', function () {
+        closeCmdLine();
+      });
+
+      cmdSuggest.addEventListener('click', function (event) {
+        var btn = event.target.closest('.cmd-suggest-btn');
+        if (!btn) return;
+        var idx = Number(btn.getAttribute('data-idx'));
+        if (filteredSuggest[idx]) {
+          runCommand(filteredSuggest[idx].cmd);
+        }
+      });
+
+      manView.addEventListener('click', function (event) {
+        if (cmdForm.hidden) return;
+        if (event.target.closest('.man-footer')) return;
+        closeCmdLine();
+      });
+
+      cmdForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (suggestIdx >= 0 && filteredSuggest[suggestIdx]) {
+          runCommand(filteredSuggest[suggestIdx].cmd);
+        } else {
+          runCommand(cmdInput.value);
+        }
+      });
+
+      helpView.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-run]');
+        if (!btn) return;
+        var cmd = btn.getAttribute('data-run');
+        if (cmd) {
+          toggleHelp(false);
+          runCommand(cmd);
+        }
+      });
+
+      cmdInput.addEventListener('input', function () {
+        renderSuggestions(cmdInput.value);
+      });
+
+      cmdInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeCmdLine();
+          return;
+        }
+        if (event.key === 'Tab' && filteredSuggest.length) {
+          event.preventDefault();
+          var pick = suggestIdx >= 0 ? suggestIdx : 0;
+          cmdInput.value = filteredSuggest[pick].cmd;
+          renderSuggestions(cmdInput.value);
+          return;
+        }
+        if (event.key === 'ArrowDown' && filteredSuggest.length) {
+          event.preventDefault();
+          highlightSuggestion((suggestIdx + 1) % filteredSuggest.length);
+          return;
+        }
+        if (event.key === 'ArrowUp' && filteredSuggest.length) {
+          event.preventDefault();
+          var prev = suggestIdx <= 0 ? filteredSuggest.length - 1 : suggestIdx - 1;
+          highlightSuggestion(prev);
+          return;
+        }
+      });
+
       document.addEventListener('keydown', function (event) {
         if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+        if (!cmdForm.hidden) return;
+
         if (!promptView.hidden) {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
             showMan(true);
           }
-        } else if (!manView.hidden) {
-          if (event.key === 'q' || event.key === 'Q' || event.key === 'Escape') {
+          return;
+        }
+
+        if (manView.hidden) return;
+
+        if (event.key === ':') {
+          event.preventDefault();
+          openCmdLine();
+          return;
+        }
+        if (event.key === 'j') {
+          event.preventDefault();
+          stepSection(1);
+          return;
+        }
+        if (event.key === 'k') {
+          event.preventDefault();
+          stepSection(-1);
+          return;
+        }
+        if (event.key === 'G') {
+          event.preventDefault();
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+          return;
+        }
+        if (event.key === 'g') {
+          if (pendingG) {
             event.preventDefault();
+            pendingG = false;
+            clearTimeout(gTimer);
+            clearActiveSection();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            pendingG = true;
+            clearTimeout(gTimer);
+            gTimer = setTimeout(function () { pendingG = false; }, 500);
+          }
+          return;
+        }
+        if (event.key === 'y') {
+          event.preventDefault();
+          copyEmail();
+          return;
+        }
+        if (event.key === '?' || event.key === 'h') {
+          event.preventDefault();
+          toggleHelp();
+          return;
+        }
+        if (event.key === 'q' || event.key === 'Q' || event.key === 'Escape') {
+          event.preventDefault();
+          if (!helpView.hidden) {
+            toggleHelp(false);
+          } else if (activeSection !== -1) {
+            clearActiveSection();
+          } else {
             showPrompt(true);
           }
         }
